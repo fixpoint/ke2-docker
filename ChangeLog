@@ -1,3 +1,7 @@
+2026-12-22  Hasan Mahamudul  <hasan@fixpoint.co.jp>
+
+	* 監査ログの設定ファイルのテンプレート (configs/kompira_audit.yaml) に、kompira-v2 #388 で追加された操作種別 cancel / unlock / lint / check / submit を追加し、kompira-v2 の既定の設定と同じ内容にしました。これまでは、これらの操作の記録レベルが正しく算出されず、既定の記録レベル (2) では Web・API からの cancel / unlock / check / submit が監査ログに記録されていませんでした。(#161)
+
 2026-11-19  Ichiro TAKAHASHI  <takahashi@fixpoint.co.jp>
 
 	* UPDATE-NOTES.md に、nginx の脆弱性 (CVE-2026-118899) に対応したリリースへのアップデート時の注意点を追記しました。脆弱性の概要、構成ごとに手順と影響が違うため公開資料を参照すること、2024/07/18 (2.0.0) で構築した標準シングル構成と ACI 構成での対応、nginx の指定を書き換えた環境を git で更新するときの注意を記載しています。あわせて、docker-compose.custom.yml をアップデートのたびに作り直すことを、その他の注意点に加えました。(#155)
