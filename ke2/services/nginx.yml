@@ -10,6 +10,8 @@ services:
       # uwsgi の read/send タイムアウト(秒)。envsubst は ${VAR:-default} 非対応のため既定値はここで与える
       - KOMPIRA_NGINX_UWSGI_READ_TIMEOUT=${KOMPIRA_NGINX_UWSGI_READ_TIMEOUT:-300}
       - KOMPIRA_NGINX_UWSGI_SEND_TIMEOUT=${KOMPIRA_NGINX_UWSGI_SEND_TIMEOUT:-300}
+      # X-Forwarded-For を信頼するプロキシのアドレス (1 つのアドレスまたは CIDR)。既定の unix: はどれも信頼しない
+      - KOMPIRA_NGINX_REAL_IP_FROM=${KOMPIRA_NGINX_REAL_IP_FROM:-unix:}
     configs:
       # MEMO: /etc/nginx/templates/*.template は起動時に環境変数が展開されて /etc/nginx/conf.d/* に書き出される
       - source: nginx-config
