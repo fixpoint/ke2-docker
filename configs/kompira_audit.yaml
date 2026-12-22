@@ -46,16 +46,21 @@ operation_levels:
     suspend: 3
     resume: 3
     terminate: 3
+    cancel: 3
+    unlock: 3
     read: 1
     list: 1
     search: 1
     new: 1
     edit: 1
     confirm: 1
+    lint: 1
     update: 2
     clear: 2
     recv: 2
     send: 2
+    check: 2
+    submit: 2
     delete: 3
   permit:
     allowed: 1
