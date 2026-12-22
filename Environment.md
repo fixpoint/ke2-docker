@@ -25,6 +25,7 @@
 | `UWSGI_XXX`           | (下記参照)                                          | uWSGI の並列度・タイムアウト |
 | `KOMPIRA_NGINX_UWSGI_READ_TIMEOUT` | "300"                                  | nginx→uWSGI の read タイムアウト (秒) |
 | `KOMPIRA_NGINX_UWSGI_SEND_TIMEOUT` | "300"                                  | nginx→uWSGI の send タイムアウト (秒) |
+| `KOMPIRA_NGINX_REAL_IP_FROM` | "unix:"                                     | X-Forwarded-For を信頼するプロキシ (下記参照) |
 | `POSTGRES_XXX`        | (下記参照)                                          | PostgreSQL のチューニング  |
 
 ## HOSTNAME
@@ -183,6 +184,19 @@ kompira コンテナで動作する uWSGI (アプリケーションサーバ) �
 並列度 (`UWSGI_PROCESSES` × `UWSGI_THREADS`) を上げる場合は、同時 DB 接続数も増えるため `POSTGRES_MAX_CONNECTIONS` (下記参照) も連動して引き上げてください。不足すると "FATAL: sorry, too many clients already" で接続が拒否されます。(外部データベース構成では `POSTGRES_MAX_CONNECTIONS` は無効で、接続先 DB サーバの `max_connections` を調整します。)
 
 調整の考え方や設定値の見積りの詳細は、管理者マニュアル「環境変数」章を参照してください。
+
+## KOMPIRA_NGINX_REAL_IP_FROM
+
+nginx の前にさらにプロキシやロードバランサを置く場合に、信頼するプロキシのアドレスを 1 つのアドレスまたは CIDR (例: `10.0.0.5`、`10.0.0.0/24`) で指定します。
+
+Kompira は、監査ログの操作元アドレス (`exec.remote`) に、Kompira (nginx) への接続元のアドレスを記録します。クライアントが送る X-Forwarded-For ヘッダは偽装できるため、操作元アドレスには使いません (X-Forwarded-For の値は、検証していない値として `exec.forwarded_for` に記録します)。
+
+そのため、プロキシを経由する構成では、操作元アドレスがプロキシのアドレスになります。この環境変数を指定すると、指定したアドレスからの接続のときだけ、nginx が X-Forwarded-For からクライアントのアドレスを採り、それを接続元のアドレスとして Kompira に渡します (nginx の [realip モジュール](https://nginx.org/en/docs/http/ngx_http_realip_module.html) を使います。`real_ip_recursive on` を設定しているので、指定した範囲にあるプロキシを何段経由しても、その手前のアドレスを採ります)。
+
+- デフォルトの `unix:` は、どのプロキシも信頼しません (X-Forwarded-For を使わず、接続元のアドレスのままにします)。
+- 指定できるのは 1 つのアドレスまたは CIDR です。信頼するプロキシが複数ある場合は、それらをすべて含む CIDR を指定してください。
+- プロキシでないアドレス (クライアントが直接接続してくるアドレス) を含めないでください。含めると、そのクライアントは X-Forwarded-For で操作元アドレスを偽装できます。
+- プロキシが X-Forwarded-For を付けない構成 (cluster/swarm の `NGINX_PORT_MODE=ingress` の routing mesh や、L4 のロードバランサなど) では、この設定ではクライアントのアドレスを記録できません。
 
 ## POSTGRES_XXX
 
